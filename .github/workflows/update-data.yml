@@ -18,7 +18,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v10
+      - uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e # v10.4.1 (no floating major tag)
 
       # Fails (and GitHub emails the repo owner) if the wiki layout changed and
       # validation does not pass; nothing is exported or committed in that case.
