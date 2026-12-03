@@ -1,0 +1,21 @@
+# Python / uv
+.venv/
+__pycache__/
+*.pyc
+
+# Local data (regenerate with `uv run scrape.py`)
+data/raw/
+feh.duckdb
+feh.duckdb.wal
+
+# marimo session cache
+__marimo__/
+
+# Observable Framework
+dashboard/node_modules/
+dashboard/dist/
+dashboard/src/.observablehq/cache/
+
+# OS / editor
+.DS_Store
+.vscode/

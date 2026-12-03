@@ -1,0 +1,14 @@
+[project]
+name = "feh"
+version = "0.1.0"
+requires-python = ">=3.13"
+dependencies = [
+    "altair>=6.3.0",
+    "beautifulsoup4>=4.15.0",
+    "duckdb>=2.0.1",
+    "httpx>=0.29.0",
+    "lxml>=6.2.1",
+    "marimo[sql]>=0.26.0",
+    "polars>=2.2.0",
+    "pyarrow>=26.0.1",
+]
