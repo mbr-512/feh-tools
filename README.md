@@ -5,16 +5,11 @@ movement types, rarities, availability and gender, including Duo and Harmonized 
 
 ## Data
 
-Scraped from the [Fire Emblem Heroes Wiki](https://feheroes.fandom.com/) through the
-MediaWiki API:
+Scraped from the [Fire Emblem Heroes Wiki](https://feheroes.fandom.com/):
 
 - [List of Heroes](https://feheroes.fandom.com/wiki/List_of_Heroes): one row per hero
 - Cargo tables `Units`, `DuoHero`, `HarmonizedHero`, `VersionUpdates`: internal ID, gender,
   Duo/Harmonized characters, and game versions
-
-A hero's **Version** is calculated the same way the wiki's hero infobox does it: the latest game
-update released on or before the hero's release date.
-
 
 ## Setup
 
@@ -29,7 +24,7 @@ uv run marimo edit notebooks/heroes.py   # exploratory notebook
 ## Dashboard
 
 An interactive dashboard built with [Observable Framework](https://observablehq.com/framework/)
-lives in [`dashboard/`](dashboard/) and is published to GitHub Pages on every push that changes it.
+lives in [`dashboard/`](dashboard/) and is published to GitHub Pages.
 
 ```bash
 cd dashboard
@@ -39,9 +34,7 @@ npm run dev      # local preview at http://127.0.0.1:3000
 
 ### Updating the data
 
-The [Update hero data](.github/workflows/update-data.yml) workflow scrapes the wiki daily. When the
-hero list changed, it commits the new `dashboard/src/data/*.json` and redeploys the dashboard. To
-run it now, start it from the Actions tab (*Run workflow*).
+The [Update hero data](.github/workflows/update-data.yml) workflow scrapes the wiki daily.
 
 To update by hand:
 
@@ -49,8 +42,6 @@ To update by hand:
 uv run scrape.py --refresh   # scrape, validate, and export dashboard/src/data/*.json
 git add dashboard/src/data && git commit -m "Update hero data" && git push
 ```
-
-The push triggers the deploy workflow; the site updates a minute or two later.
 
 ## License
 
