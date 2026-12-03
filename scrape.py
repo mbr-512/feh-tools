@@ -13,7 +13,7 @@ Sources (all via the MediaWiki API, throttled):
 
 Raw downloads are kept in data/raw/ so parsing can be re-run (or changed)
 without re-downloading. The result replaces the `heroes` table in feh.duckdb and,
-if validation passes, is exported for the dashboard (see export.py).
+if validation passes, is exported for the website (see export.py).
 """
 
 import argparse
@@ -403,7 +403,7 @@ def main() -> None:
         raise SystemExit(1)
     print(f"Validation OK: all {df.height} heroes have an internal_id, a version, a gender per character.")
 
-    import export  # refresh the dashboard data only from validated data
+    import export  # refresh the site data only from validated data
 
     export.main()
 

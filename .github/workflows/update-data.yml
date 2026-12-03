@@ -28,16 +28,16 @@ jobs:
         id: commit
         run: |
           # meta.json's timestamp changes on every run, so only heroes.json decides.
-          if git diff --quiet -- dashboard/src/data/heroes.json; then
+          if git diff --quiet -- site/src/data/heroes.json; then
             echo "No hero changes."
             echo "changed=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898699+github-actions[bot]@users.noreply.github.com"
-          git add dashboard/src/data
-          heroes=$(jq .heroes dashboard/src/data/meta.json)
-          version=$(jq -r .latest_version dashboard/src/data/meta.json)
+          git add site/src/data
+          heroes=$(jq .heroes site/src/data/meta.json)
+          version=$(jq -r .latest_version site/src/data/meta.json)
           git commit -m "Update hero data ($heroes heroes, v$version)"
           git push
           echo "changed=true" >> "$GITHUB_OUTPUT"

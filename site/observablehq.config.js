@@ -1,8 +1,8 @@
 // See https://observablehq.com/framework/config for documentation.
 export default {
-  title: "FEH Stats",
+  title: "FEH Tools",
   root: "src",
-  // Light/dark follows the visitor's system setting; "alt" + "wide" give the dashboard layout.
+  // Light/dark follows the visitor's system setting; "alt" + "wide" give the dashboard layout used by tool pages.
   theme: ["air", "near-midnight", "alt", "wide"],
   sidebar: false,
   pager: false,

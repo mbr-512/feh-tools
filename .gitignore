@@ -12,9 +12,9 @@ feh.duckdb.wal
 __marimo__/
 
 # Observable Framework
-dashboard/node_modules/
-dashboard/dist/
-dashboard/src/.observablehq/cache/
+site/node_modules/
+site/dist/
+site/src/.observablehq/cache/
 
 # OS / editor
 .DS_Store

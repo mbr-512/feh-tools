@@ -1,7 +1,11 @@
-# FEH Stats
+# FEH Tools
 
-Statistics on the heroes of *Fire Emblem Heroes*: release versions, colors, weapons,
-movement types, rarities, availability and gender, including Duo and Harmonized heroes.
+Tools for *Fire Emblem Heroes*, built from wiki data and published at
+<https://mbr-512.github.io/feh-stats/>.
+
+| Tool | Path | What it does |
+|---|---|---|
+| FEH Heroes | [`/heroes/`](https://mbr-512.github.io/feh-stats/heroes/) | Filter all heroes by version, color, weapon, movement, rarity, availability, game and gender, including Duo and Harmonized heroes |
 
 ## Data
 
@@ -21,13 +25,23 @@ uv run scrape.py --refresh   # force fresh downloads
 uv run marimo edit notebooks/heroes.py   # exploratory notebook
 ```
 
-## Dashboard
+## Website
 
-An interactive dashboard built with [Observable Framework](https://observablehq.com/framework/)
-lives in [`dashboard/`](dashboard/) and is published to GitHub Pages.
+The site is built with [Observable Framework](https://observablehq.com/framework/) from
+[`site/`](site/) and published to GitHub Pages on every push that changes it.
+
+```
+site/src/
+  index.md          landing page            -> /feh-stats/
+  heroes/index.md   FEH Heroes              -> /feh-stats/heroes/
+  components/       shared JS (charts)
+  data/             shared data, written by export.py
+```
+
+A new tool is a new folder `site/src/<tool>/index.md`, plus a card on the landing page.
 
 ```bash
-cd dashboard
+cd site
 npm install
 npm run dev      # local preview at http://127.0.0.1:3000
 ```
@@ -39,15 +53,15 @@ The [Update hero data](.github/workflows/update-data.yml) workflow scrapes the w
 To update by hand:
 
 ```bash
-uv run scrape.py --refresh   # scrape, validate, and export dashboard/src/data/*.json
-git add dashboard/src/data && git commit -m "Update hero data" && git push
+uv run scrape.py --refresh   # scrape, validate, and export site/src/data/*.json
+git add site/src/data && git commit -m "Update hero data" && git push
 ```
 
 ## License
 
 The code is licensed under the [MIT License](LICENSE).
 
-The hero data (`dashboard/src/data/`) is derived from wiki content licensed under
+The hero data (`site/src/data/`) is derived from wiki content licensed under
 [CC BY-SA](https://www.fandom.com/licensing) and is shared under the same license.
 *Fire Emblem Heroes* and all hero names are trademarks of Nintendo / Intelligent Systems.
 This is an unofficial fan project.

@@ -1,10 +1,11 @@
 ---
-title: FEH Stats
+title: FEH Heroes
 ---
 
 <style>
 :root { --serif: var(--sans-serif); }
 .intro h1 { margin-bottom: 0.25rem; }
+.intro .crumb { margin-bottom: 0.25rem; font-size: 13px; }
 .intro p { margin-top: 0; color: var(--theme-foreground-muted); max-width: none; }
 .filters { display: flex; flex-direction: column; gap: 0.5rem; }
 .filter-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1.5rem; }
@@ -21,10 +22,10 @@ title: FEH Stats
 </style>
 
 ```js
-import {ORDER, BREAKDOWNS, releasesChart, breakdownChart, heatmap, units} from "./components/charts.js";
+import {ORDER, BREAKDOWNS, releasesChart, breakdownChart, heatmap, units} from "../components/charts.js";
 
-const heroes = FileAttachment("data/heroes.json").json();
-const meta = FileAttachment("data/meta.json").json();
+const heroes = FileAttachment("../data/heroes.json").json();
+const meta = FileAttachment("../data/meta.json").json();
 ```
 
 ```js
@@ -125,7 +126,8 @@ const SELECTED = {
 ```
 
 <div class="intro">
-  <h1>FEH Stats</h1>
+  <p class="crumb"><a href="../">← FEH Tools</a></p>
+  <h1>FEH Heroes</h1>
   <p>All ${fmtInt(heroes.length)} heroes of <i>Fire Emblem Heroes</i> by version, color, weapon, movement, rarity, availability and gender.
   Data as of ${meta.scraped_at.slice(0, 10)} (up to Ver. ${meta.latest_version}).</p>
 </div>

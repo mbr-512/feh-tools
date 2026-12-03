@@ -1,11 +1,11 @@
-"""Export the `heroes` table from feh.duckdb as compact JSON for the web dashboard.
+"""Export the `heroes` table from feh.duckdb as compact JSON for the website.
 
 Usage:
     uv run export.py
 
-Writes dashboard/src/data/heroes.json (one object per hero) and
-dashboard/src/data/meta.json (scrape time, counts). Commit both, then push to
-redeploy the dashboard.
+Writes site/src/data/heroes.json (one object per hero) and
+site/src/data/meta.json (scrape time, counts). Commit both, then push to
+redeploy the site.
 """
 
 import json
@@ -16,7 +16,7 @@ import polars as pl
 
 ROOT = Path(__file__).parent
 DB_PATH = ROOT / "feh.duckdb"
-OUT_DIR = ROOT / "dashboard" / "src" / "data"
+OUT_DIR = ROOT / "site" / "src" / "data"
 
 HERO_TYPES = {
     "legendary": "Legendary",
