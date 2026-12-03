@@ -39,6 +39,12 @@ npm run dev      # local preview at http://127.0.0.1:3000
 
 ### Updating the data
 
+The [Update hero data](.github/workflows/update-data.yml) workflow scrapes the wiki daily. When the
+hero list changed, it commits the new `dashboard/src/data/*.json` and redeploys the dashboard. To
+run it now, start it from the Actions tab (*Run workflow*).
+
+To update by hand:
+
 ```bash
 uv run scrape.py --refresh   # scrape, validate, and export dashboard/src/data/*.json
 git add dashboard/src/data && git commit -m "Update hero data" && git push

@@ -39,7 +39,7 @@ PAGE = "List_of_Heroes"
 REQUEST_DELAY = 2.0  # seconds between API calls; the wiki rate-limits bursts
 RETRY_WAITS = [30, 60, 120, 240]
 
-_client = httpx.Client(headers={"User-Agent": "feh-stats-script/0.1 (personal data analysis)"}, timeout=60)
+_client = httpx.Client(headers={"User-Agent": "feh-stats/0.1 (+https://github.com/mbr-512/feh-stats)"}, timeout=60)
 _last_request = 0.0
 
 

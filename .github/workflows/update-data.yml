@@ -1,0 +1,50 @@
+name: Update hero data
+
+on:
+  schedule:
+    - cron: "17 5 * * *" # daily, 05:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write # push the data commit
+  actions: write # start the deploy workflow
+
+concurrency:
+  group: update-data
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10
+
+      # Fails (and GitHub emails the repo owner) if the wiki layout changed and
+      # validation does not pass; nothing is exported or committed in that case.
+      - run: uv run --locked scrape.py --refresh
+
+      - name: Commit if heroes changed
+        id: commit
+        run: |
+          # meta.json's timestamp changes on every run, so only heroes.json decides.
+          if git diff --quiet -- dashboard/src/data/heroes.json; then
+            echo "No hero changes."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898699+github-actions[bot]@users.noreply.github.com"
+          git add dashboard/src/data
+          heroes=$(jq .heroes dashboard/src/data/meta.json)
+          version=$(jq -r .latest_version dashboard/src/data/meta.json)
+          git commit -m "Update hero data ($heroes heroes, v$version)"
+          git push
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      # Pushes made with GITHUB_TOKEN don't trigger other workflows, so start the deploy explicitly.
+      - name: Deploy
+        if: steps.commit.outputs.changed == 'true'
+        run: gh workflow run deploy.yml --ref main
+        env:
+          GH_TOKEN: ${{ github.token }}
