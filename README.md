@@ -1,11 +1,11 @@
 # FEH Tools
 
 Tools for *Fire Emblem Heroes*, built from wiki data and published at
-<https://mbr-512.github.io/feh-stats/>.
+<https://mbr-512.github.io/feh-tools/>.
 
 | Tool | Path | What it does |
 |---|---|---|
-| FEH Heroes | [`/heroes/`](https://mbr-512.github.io/feh-stats/heroes/) | Filter all heroes by version, color, weapon, movement, rarity, availability, game and gender, including Duo and Harmonized heroes |
+| FEH Heroes | [`/heroes/`](https://mbr-512.github.io/feh-tools/heroes/) | Filter all heroes by version, color, weapon, movement, rarity, availability, game and gender, including Duo and Harmonized heroes |
 
 ## Data
 
@@ -32,8 +32,8 @@ The site is built with [Observable Framework](https://observablehq.com/framework
 
 ```
 site/src/
-  index.md          landing page            -> /feh-stats/
-  heroes/index.md   FEH Heroes              -> /feh-stats/heroes/
+  index.md          landing page            -> /feh-tools/
+  heroes/index.md   FEH Heroes              -> /feh-tools/heroes/
   components/       shared JS (charts)
   data/             shared data, written by export.py
 ```

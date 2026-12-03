@@ -12,5 +12,5 @@ export default {
   footer: `Data from the <a href="https://feheroes.fandom.com/wiki/List_of_Heroes">Fire Emblem Heroes Wiki</a>,
     licensed <a href="https://www.fandom.com/licensing">CC BY-SA</a>; derived data is shared under the same license.
     Unofficial fan project, not affiliated with Nintendo or Intelligent Systems.
-    · <a href="https://github.com/mbr-512/feh-stats">Source on GitHub</a>`
+    · <a href="https://github.com/mbr-512/feh-tools">Source on GitHub</a>`
 };
