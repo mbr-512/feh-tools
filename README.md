@@ -57,6 +57,10 @@ know yet is labeled from its wiki class name (`newType` → "New Type"). The wor
 **warning** for such unmapped classes and a **notice** for every value seen for the first time;
 add a proper label in [`export.py`](export.py) or a position in `order.js` if you like.
 
+The wiki sometimes rate-limits GitHub's shared runners. The scraper then waits and retries; if it
+is still refused, the run skips that day with a **warning** and leaves the data unchanged. The run
+only fails (and GitHub emails you) when no scrape has succeeded for 3 days.
+
 To update by hand:
 
 ```bash

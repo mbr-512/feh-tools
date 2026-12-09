@@ -36,8 +36,14 @@ WIKI = "https://feheroes.fandom.com"
 API_URL = f"{WIKI}/api.php"
 PAGE = "List_of_Heroes"
 
-REQUEST_DELAY = 2.0  # seconds between API calls; the wiki rate-limits bursts
+REQUEST_DELAY = 5.0  # seconds between API calls; the wiki rate-limits bursts
 RETRY_WAITS = [30, 60, 120, 240]
+MAX_RETRY_AFTER = 300  # cap for a server-sent Retry-After, in seconds
+EXIT_RATE_LIMITED = 75  # EX_TEMPFAIL: try again later; the update workflow skips the day
+
+
+class RateLimited(RuntimeError):
+    pass
 
 _client = httpx.Client(headers={"User-Agent": "feh-tools/0.1 (+https://github.com/mbr-512/feh-tools)"}, timeout=60)
 _last_request = 0.0
@@ -46,26 +52,37 @@ _last_request = 0.0
 # --------------------------------------------------------------------------- API
 
 
+def retry_after(resp: httpx.Response) -> int:
+    """Server-requested wait in seconds (Retry-After), 0 if absent or not a number."""
+    value = resp.headers.get("Retry-After", "")
+    return min(int(value), MAX_RETRY_AFTER) if value.isdigit() else 0
+
+
 def api_get(params: dict) -> dict:
     """GET the MediaWiki API with throttling and retry on rate limits."""
     global _last_request
+    hint = 0
     for attempt, wait in enumerate([0, *RETRY_WAITS]):
-        if wait:
-            print(f"  rate-limited, waiting {wait}s (retry {attempt}/{len(RETRY_WAITS)}) ...")
+        if attempt:
+            wait = max(wait, hint)
+            print(f"  rate-limited ({reason}), waiting {wait}s (retry {attempt}/{len(RETRY_WAITS)}) ...")
             time.sleep(wait)
         time.sleep(max(0.0, REQUEST_DELAY - (time.monotonic() - _last_request)))
         _last_request = time.monotonic()
         resp = _client.get(API_URL, params={"format": "json", **params})
+        hint = retry_after(resp)
         if resp.status_code == 429:
+            reason = "HTTP 429" + (f", Retry-After {hint}s" if hint else "")
             continue
         resp.raise_for_status()
         data = resp.json()
         if data.get("error", {}).get("code") == "ratelimited":
+            reason = "API error ratelimited"
             continue
         if "error" in data:
             raise RuntimeError(f"API error: {data['error']}")
         return data
-    raise RuntimeError("Still rate-limited after all retries - try again later.")
+    raise RateLimited(f"Still rate-limited after all retries ({reason}) - try again later.")
 
 
 def cargo_query(table: str, fields: list[str], order_by: str) -> list[dict]:
@@ -387,11 +404,16 @@ def main() -> None:
     ap.add_argument("--refresh", action="store_true", help="force re-download")
     args = ap.parse_args()
 
-    text, path = fetch_list_html(args.refresh)
+    try:
+        text, path = fetch_list_html(args.refresh)
+        units, companions, versions = fetch_units(args.refresh), fetch_companions(args.refresh), fetch_versions(args.refresh)
+    except RateLimited as e:
+        print(f"\n{e}\nNothing was changed.")
+        raise SystemExit(EXIT_RATE_LIMITED)
     heroes = parse(text)
     if heroes.is_empty():
         raise SystemExit("No hero rows parsed - did the wiki page layout change?")
-    df = enrich(heroes, fetch_units(args.refresh), fetch_companions(args.refresh), fetch_versions(args.refresh))
+    df = enrich(heroes, units, companions, versions)
 
     problems = validate(df)
     print(df.select("hero", "internal_id", "version", "release_date").head(5))

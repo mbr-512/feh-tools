@@ -16,16 +16,57 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e # v10.4.1 (no floating major tag)
 
+      # Time of the last successful scrape, kept between runs (newest cache entry wins).
+      - name: Restore scrape state
+        uses: actions/cache/restore@v6
+        with:
+          path: .scrape-state
+          key: scrape-state-${{ github.run_id }}
+          restore-keys: scrape-state-
+
       # Fails (and GitHub emails the repo owner) if the wiki layout changed and
       # validation does not pass; nothing is exported or committed in that case.
-      - run: uv run --locked scrape.py --refresh
+      # The wiki rate-limits GitHub's shared runner IPs at times (exit code 75): that day
+      # is skipped with a warning, and only fails once no scrape has succeeded for 3 days.
+      - name: Scrape wiki
+        id: scrape
+        env:
+          PYTHONUNBUFFERED: "1" # stream the log instead of printing it all at the end
+        run: |
+          set +e
+          uv run --locked scrape.py --refresh
+          code=$?
+          set -e
+          if [ "$code" -eq 75 ]; then
+            last=$(cat .scrape-state/last-success 2>/dev/null || true)
+            since=${last:+$(date -u -d "@$last" +%Y-%m-%d)}
+            if [ -n "$last" ] && [ $(( $(date +%s) - last )) -gt $(( 3 * 86400 )) ]; then
+              echo "::error title=Wiki rate limit::Rate-limited again, no successful scrape since $since."
+              exit 1
+            fi
+            echo "::warning title=Wiki rate limit::Rate-limited by the wiki, skipped today; data unchanged (last successful scrape: ${since:-unknown})."
+            echo "skipped=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          [ "$code" -eq 0 ] || exit "$code"
+          mkdir -p .scrape-state
+          date +%s > .scrape-state/last-success
+
+      - name: Save scrape state
+        if: steps.scrape.outputs.skipped != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: .scrape-state
+          key: scrape-state-${{ github.run_id }}
 
       - name: Commit if heroes changed
         id: commit
+        if: steps.scrape.outputs.skipped != 'true'
         run: |
           # meta.json's timestamp changes on every run, so only heroes.json decides.
           if git diff --quiet -- site/src/data/heroes.json; then
