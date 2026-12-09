@@ -50,6 +50,13 @@ npm run dev      # local preview at http://127.0.0.1:3000
 
 The [Update hero data](.github/workflows/update-data.yml) workflow scrapes the wiki daily.
 
+New categories need no code change: new weapons, move types, rarities and the like appear in
+the dashboard filters and charts automatically, after the known ones
+([`order.js`](site/src/components/order.js)). An availability class or ability the export doesn't
+know yet is labeled from its wiki class name (`newType` → "New Type"). The workflow run shows a
+**warning** for such unmapped classes and a **notice** for every value seen for the first time;
+add a proper label in [`export.py`](export.py) or a position in `order.js` if you like.
+
 To update by hand:
 
 ```bash

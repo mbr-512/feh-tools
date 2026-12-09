@@ -22,13 +22,16 @@ title: FEH Heroes
 </style>
 
 ```js
-import {ORDER, BREAKDOWNS, releasesChart, breakdownChart, heatmap, units} from "../components/charts.js";
+import {extendOrder, BREAKDOWNS, releasesChart, breakdownChart, heatmap, units} from "../components/charts.js";
 
 const heroes = FileAttachment("../data/heroes.json").json();
 const meta = FileAttachment("../data/meta.json").json();
 ```
 
 ```js
+// Category lists: the preferred order plus any value the wiki added since (see order.js).
+// Everything below uses `order`, so it runs after the lists are extended.
+const order = extendOrder(heroes);
 const vkey = (d) => d.version_major * 100 + d.version_minor;
 const versions = d3.sort(d3.groups(heroes, (d) => d.version), ([, [d]]) => vkey(d)).map(([v]) => v);
 const versionIndex = new Map(heroes.map((d) => [d.version, vkey(d)]));
@@ -41,16 +44,16 @@ const fmtPct = d3.format(".0%");
 // ---- Filters: one panel scopes every number, chart and table below it.
 const fromInput = Inputs.select(versions, {label: "From version", value: versions[0]});
 const toInput = Inputs.select(versions, {label: "To version", value: versions.at(-1)});
-const typeInput = Inputs.select(["All", ...ORDER.hero_type], {label: "Hero type"});
-const sourceInput = Inputs.select(["All", ...ORDER.sources], {label: "Source"});
+const typeInput = Inputs.select(["All", ...order.hero_type], {label: "Hero type"});
+const sourceInput = Inputs.select(["All", ...order.sources], {label: "Source"});
 const gameInput = Inputs.select(["All", ...games], {label: "Game"});
 const searchInput = Inputs.text({label: "Search", placeholder: "Hero or character name"});
-const colorInput = Inputs.checkbox(ORDER.color, {label: "Color"});
-const moveInput = Inputs.checkbox(ORDER.move_type, {label: "Move"});
-const genderInput = Inputs.checkbox(ORDER.gender, {label: "Gender"});
-const kindInput = Inputs.checkbox(ORDER.kind, {label: "Solo / Duo"});
-const rarityInput = Inputs.checkbox(ORDER.rarity, {label: "Rarity"});
-const weaponInput = Inputs.checkbox(ORDER.weapon, {label: "Weapon"});
+const colorInput = Inputs.checkbox(order.color, {label: "Color"});
+const moveInput = Inputs.checkbox(order.move_type, {label: "Move"});
+const genderInput = Inputs.checkbox(order.gender, {label: "Gender"});
+const kindInput = Inputs.checkbox(order.kind, {label: "Solo / Duo"});
+const rarityInput = Inputs.checkbox(order.rarity, {label: "Rarity"});
+const weaponInput = Inputs.checkbox(order.weapon, {label: "Weapon"});
 const unitInput = Inputs.radio(["Heroes", "Characters"], {label: "Count", value: "Heroes"});
 
 // Clicking a bar toggles the matching filter input.
@@ -186,7 +189,7 @@ function releasesTable() {
   const items = units(filtered, breakdown, unit);
   const key = grain === "Major version" ? (d) => d.version_major : vkey;
   const label = grain === "Major version" ? (k) => `Ver. ${k}` : vlabel;
-  const cats = ORDER[breakdown];
+  const cats = order[breakdown];
   const rows = d3.sort(d3.rollups(items, (v) => v, key), ([k]) => k).map(([k, v]) => {
     const row = {Version: label(k)};
     for (const c of cats) row[c] = d3.sum(v.filter((d) => d.cat === c), (d) => d.w);
@@ -216,7 +219,7 @@ function countBy(dim, domain) {
   }
   return domain.map((cat) => ({cat, count: counts.get(cat)}));
 }
-function breakdownCard(title, dim, domain = ORDER[dim]) {
+function breakdownCard(title, dim, domain = order[dim]) {
   return html`<div class="card">
     <h2>${title}</h2>
     ${resize((width) => breakdownChart(countBy(dim, domain), {

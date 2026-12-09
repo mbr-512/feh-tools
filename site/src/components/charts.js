@@ -1,30 +1,11 @@
 import * as Plot from "npm:@observablehq/plot";
 import * as d3 from "npm:d3";
 
-// Fixed category orders: a category keeps its position and color whatever is filtered.
-export const ORDER = {
-  color: ["Red", "Blue", "Green", "Colorless"],
-  move_type: ["Infantry", "Armored", "Cavalry", "Flying"],
-  gender: ["Female", "Male", "Mixed", "Other"],
-  kind: ["Solo", "Duo", "Harmonized"],
-  damage_type: ["Physical", "Magical"],
-  range: ["Melee", "Ranged"],
-  weapon: [
-    "Sword", "Lance", "Axe", "Red Tome", "Blue Tome", "Green Tome", "Colorless Tome",
-    "Bow", "Dagger", "Staff", "Dragonstone", "Beast"
-  ],
-  rarity: ["5★", "4–5★", "4★ SR", "4★", "3–5★", "3–4★", "2–5★"],
-  hero_type: [
-    "Standard", "Legendary", "Mythic", "Duo", "Harmonized", "Ascended", "Rearmed",
-    "Attuned", "Emblem", "Aided", "Entwined", "Chosen", "Vista"
-  ],
-  sources: [
-    "General pool", "General pool (5★)", "4★ Special Rate", "Special",
-    "Grand Hero Battle", "Tempest Trials", "Choose Your Legends", "Story"
-  ]
-};
+import {ORDER} from "./order.js";
 
-// Dimensions that can split the release chart (all have <= 4 categories).
+export {ORDER, extendOrder} from "./order.js";
+
+// Dimensions that can split the release chart (all have <= 4 categories today).
 export const BREAKDOWNS = new Map([
   ["Color", "color"],
   ["Gender", "gender"],
@@ -46,9 +27,12 @@ const SLOTS = {
 };
 const SEQUENTIAL = {light: ["#cde2fb", "#104281"], dark: ["#184f95", "#cde2fb"]};
 
+// Neutral color for categories beyond the palette (only if the wiki adds a 5th one).
+const EXTRA = "#8a8984";
+
 export function palette(dim, dark) {
-  const mode = dark ? "dark" : "light";
-  return (dim === "color" ? GAME : SLOTS)[mode].slice(0, ORDER[dim].length);
+  const base = (dim === "color" ? GAME : SLOTS)[dark ? "dark" : "light"];
+  return ORDER[dim].map((_, i) => base[i] ?? EXTRA);
 }
 
 export const accent = (dark) => SLOTS[dark ? "dark" : "light"][0];
